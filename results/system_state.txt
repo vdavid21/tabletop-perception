@@ -1,0 +1,4 @@
+FP32 and FP16 latencies were measured in NV Power Mode: 25W with pinned clocks:
+GPU MinFreq=1020000000 MaxFreq=1020000000 CurrentFreq=1020000000
+Active GPU TPCs: 8
+EMC MinFreq=3199000000 MaxFreq=3199000000 CurrentFreq=3199000000
