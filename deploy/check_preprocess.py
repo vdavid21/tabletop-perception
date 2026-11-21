@@ -7,13 +7,8 @@ import cv2
 import numpy as np
 
 from tabletop_segmentation.preprocess import (IMAGENET_MEAN, IMAGENET_STD,
-                                              preprocess, to_model_input)
+                                              preprocess, preprocess_pil)
 from tabletop_segmentation.trt_engine import Engine
-
-try:
-    from PIL import Image
-except ImportError:
-    Image = None
 
 REPO_DIR = Path(__file__).resolve().parents[1]
 MODELS_DIR = REPO_DIR / "models"
@@ -30,13 +25,8 @@ def candidates(size):
     methods = {
         "cv2 INTER_LINEAR": lambda bgr: preprocess(bgr, size, cv2.INTER_LINEAR),
         "cv2 INTER_AREA": lambda bgr: preprocess(bgr, size, cv2.INTER_AREA),
+        "PIL BILINEAR": lambda bgr: preprocess_pil(bgr, size),
     }
-    if Image is not None:
-        def pil_bilinear(bgr):
-            rgb = Image.fromarray(np.ascontiguousarray(bgr[..., ::-1]))
-            resized = rgb.resize((size, size), Image.Resampling.BILINEAR)
-            return to_model_input(np.asarray(resized))
-        methods["PIL BILINEAR"] = pil_bilinear
     return methods
 
 

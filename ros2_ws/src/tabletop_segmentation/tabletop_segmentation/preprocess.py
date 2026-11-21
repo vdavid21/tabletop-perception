@@ -1,5 +1,6 @@
 import cv2
 import numpy as np
+from PIL import Image
 
 IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
@@ -19,3 +20,10 @@ def preprocess(bgr: np.ndarray, size: int = 256,
     resized = cv2.resize(bgr, (size, size), interpolation=interpolation)  # dsize is (w, h)
     rgb = cv2.cvtColor(resized, cv2.COLOR_BGR2RGB)
     return to_model_input(rgb)
+
+
+def preprocess_pil(bgr: np.ndarray, size: int = 256) -> np.ndarray:
+    """Camera frame -> model input, resized with Pillow BILINEAR."""
+    rgb = Image.fromarray(np.ascontiguousarray(bgr[..., ::-1]))
+    resized = rgb.resize((size, size), Image.Resampling.BILINEAR)
+    return to_model_input(np.asarray(resized))

@@ -24,6 +24,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
+            'segmentation_node = tabletop_segmentation.segmentation_node:main',
         ],
     },
 )
