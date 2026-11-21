@@ -11,7 +11,7 @@ from cv_bridge import CvBridge
 from rclpy.node import Node
 from rclpy.qos import (HistoryPolicy, QoSProfile, ReliabilityPolicy,
                        qos_profile_sensor_data)
-from sensor_msgs.msg import Image
+from sensor_msgs.msg import CompressedImage, Image
 
 from tabletop_segmentation.preprocess import preprocess, preprocess_pil
 from tabletop_segmentation.trt_engine import Engine
@@ -47,10 +47,26 @@ class SegmentationNode(Node):
         self.declare_parameter('output_name', 'logits')
         self.declare_parameter('resize_method', 'pil')
         self.declare_parameter('publish_overlay', False)
+        self.declare_parameter('overlay_every_n', 3)
+        self.declare_parameter('overlay_jpeg_quality', 80)
 
+        # Read and check every parameter before opening the engine, so a bad
+        # value fails fast instead of leaving the engine open.
         engine_path = Path(self.get_parameter('engine_path').value).expanduser()
         if not engine_path.is_file():
             raise RuntimeError(f"engine_path is not a file: '{engine_path}'")
+        method = self.get_parameter('resize_method').value
+        self.preprocess = self.make_preprocess(method)  # uses self.size lazily
+        self.publish_overlay = self.get_parameter('publish_overlay').value
+        self.overlay_every_n = self.get_parameter('overlay_every_n').value
+        self.jpeg_quality = self.get_parameter('overlay_jpeg_quality').value
+        if self.overlay_every_n < 1:
+            raise RuntimeError(
+                f'overlay_every_n must be >= 1, got {self.overlay_every_n}')
+        if not 1 <= self.jpeg_quality <= 100:
+            raise RuntimeError(
+                f'overlay_jpeg_quality must be 1-100, got {self.jpeg_quality}')
+
         self.engine = Engine(engine_path,
                              self.get_parameter('input_name').value,
                              self.get_parameter('output_name').value)
@@ -58,29 +74,31 @@ class SegmentationNode(Node):
         # Take the input size from the engine, so the two can't disagree.
         _, _, height, width = self.engine.shapes[self.engine.input_name]
         if height != width:
+            self.engine.close()
             raise RuntimeError(f'expected a square input, engine has {height}×{width}')
         self.size = height
-
-        method = self.get_parameter('resize_method').value
-        self.preprocess = self.make_preprocess(method)
-        self.publish_overlay = self.get_parameter('publish_overlay').value
 
         self.bridge = CvBridge()
         self.mask_pub = self.create_publisher(
             Image, 'mask', qos_profile_sensor_data)
         self.overlay_pub = (
-            self.create_publisher(Image, 'overlay', qos_profile_sensor_data)
+            self.create_publisher(CompressedImage, 'overlay/compressed',
+                                  qos_profile_sensor_data)
             if self.publish_overlay else None)
         self.subscription = self.create_subscription(
             Image, 'image', self.on_image, LATEST_FRAME_QOS)
 
+        overlay = (f'every {self.overlay_every_n} frames, '
+                   f'JPEG quality {self.jpeg_quality}'
+                   if self.publish_overlay else 'off')
         self.get_logger().info(
             f'engine {engine_path.name}, input {self.size}×{self.size}, '
-            f'resize {method}, overlay {self.publish_overlay}')
+            f'resize {method}, overlay {overlay}')
 
         self.stats = {}
-        self.frames = 0
+        self.frames = 0           # frames since the last report, for the Hz figure
         self.last_report = self.get_clock().now()
+        self.overlay_counter = 0  # never reset: picks every n-th frame for the overlay
 
     def make_preprocess(self, method: str):
         if method == 'pil':
@@ -107,16 +125,32 @@ class SegmentationNode(Node):
         self.mask_pub.publish(mask_msg)
         t4 = time.perf_counter()
         age = (self.get_clock().now() - Time.from_msg(msg.header.stamp)).nanoseconds / 1e9
+        timings = dict(convert=t1 - t0, preprocess=t2 - t1, inference=t3 - t2,
+                       mask=t4 - t3, age=age)
 
-        if self.overlay_pub is not None:
-            overlay = make_overlay(frame, classes)
-            overlay_msg = self.bridge.cv2_to_imgmsg(overlay, encoding='bgr8')
-            overlay_msg.header = msg.header
-            self.overlay_pub.publish(overlay_msg)
-        t5 = time.perf_counter()
+        self.overlay_counter += 1
+        if (self.overlay_pub is not None
+                and self.overlay_counter % self.overlay_every_n == 0):
+            t5 = time.perf_counter()
+            self.publish_overlay_jpeg(frame, classes, msg.header)
+            timings['overlay'] = time.perf_counter() - t5
 
-        self.record(convert=t1 - t0, preprocess=t2 - t1, inference=t3 - t2,
-                    mask=t4 - t3, overlay=t5 - t4, age=age)
+        self.record(**timings)
+
+    def publish_overlay_jpeg(self, frame, classes, header):
+        """Colour the classes onto the frame, encode as JPEG, publish."""
+        overlay = make_overlay(frame, classes)
+        ok, buffer = cv2.imencode('.jpg', overlay,
+                                  [cv2.IMWRITE_JPEG_QUALITY, self.jpeg_quality])
+        if not ok:
+            self.get_logger().warn('JPEG encoding of the overlay failed',
+                                   throttle_duration_sec=5.0)
+            return
+        msg = CompressedImage()
+        msg.header = header
+        msg.format = 'jpeg'
+        msg.data = buffer.tobytes()
+        self.overlay_pub.publish(msg)
 
     def record(self, **seconds):
         for key, value in seconds.items():
