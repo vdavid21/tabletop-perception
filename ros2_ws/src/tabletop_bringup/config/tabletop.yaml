@@ -1,0 +1,19 @@
+/segmentation/segmentation_node:
+  ros__parameters:
+    engine_path: ~/tabletop-perception/models/pet_lraspp_256_fp16.plan
+    resize_method: pil
+    overlay_every_n: 3
+    overlay_jpeg_quality: 80
+    input_name: image
+    output_name: logits
+/camera/camera_node:
+  ros__parameters:
+    capture_height: 1232
+    capture_width: 1640
+    flip_method: 2  # rotate 180°: the camera is mounted upside down
+    fps: 30
+    frame_id: camera_optical_frame
+    output_height: 616
+    output_width: 820
+    sensor_id: 0
+    sensor_mode: 3
