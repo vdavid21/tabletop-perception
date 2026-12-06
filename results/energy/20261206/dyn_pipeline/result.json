@@ -1,0 +1,96 @@
+{
+  "telemetry": {
+    "n_samples": 989,
+    "duration_s": 120.501,
+    "interval_ms": 100,
+    "vdd_cpu_gpu_cv_mean_mw": 1148.2,
+    "vdd_cpu_gpu_cv_p95_mw": 1192.0,
+    "vdd_cpu_gpu_cv_max_mw": 1547.0,
+    "vdd_in_mean_mw": 6542.1,
+    "vdd_in_p95_mw": 6637.0,
+    "vdd_in_max_mw": 7153.0,
+    "vdd_soc_mean_mw": 2844.0,
+    "vdd_soc_p95_mw": 2861.0,
+    "vdd_soc_max_mw": 2901.0,
+    "temp_cpu_max_c": 49.12,
+    "temp_soc2_max_c": 47.69,
+    "temp_soc0_max_c": 48.78,
+    "temp_gpu_max_c": 49.81,
+    "temp_tj_max_c": 49.81,
+    "temp_soc1_max_c": 49.5,
+    "temp_start_c": 48.781,
+    "temp_end_c": 49.812,
+    "gpu_util_mean": 15.9,
+    "gpu_util_min": 0,
+    "emc_util_mean": 4.0,
+    "emc_util_min": 4,
+    "gpu_mhz_mean": 305.1,
+    "gpu_mhz_min": 305,
+    "emc_mhz_mean": 3199.0,
+    "emc_mhz_min": 3199,
+    "ram_peak_mb": 3739
+  },
+  "env": {
+    "captured_utc": "2026-12-06T09:58:16+00:00",
+    "note": null,
+    "git": {
+      "sha": "a6f8b5238fd773f6311ee6e9aee61020eed7bb0b",
+      "sha_short": "a6f8b5238fd7",
+      "dirty": false,
+      "branch": "main"
+    },
+    "board": {
+      "model": "NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super",
+      "l4t": "r39.2.1",
+      "l4t_raw": "# R39 (release), REVISION: 2.1, GCID: 46758480, BOARD: generic, EABI: aarch64, DATE: Fri Aug  7 05:54:22 AM UTC 2026\n# KERNEL_VARIANT: oot\nTARGET_USERSPACE_LIB_DIR=nvidia\nTARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia",
+      "compatible_spec": "COMPATIBLE_SPEC 3767--0005--1--jetson-orin-nano-devkit-super-",
+      "kernel": "6.8.12-1021-tegra",
+      "arch": "aarch64"
+    },
+    "software": {
+      "python": "3.12.3",
+      "tensorrt": "10.16.2.10",
+      "numpy": "2.5.3",
+      "onnx": "1.22.0",
+      "onnxruntime": "1.29.0",
+      "nvidia_modelopt": "0.46.0",
+      "torch": "2.14.0+cpu",
+      "cuda": "13.2.86",
+      "apt": {
+        "libcudnn9-cuda-13": "9.20.0.46-1",
+        "libnvinfer-bin": "10.16.2.10-1+cuda13.2",
+        "nvidia-l4t-core": "39.2.1-20260806224157"
+      }
+    },
+    "clocks": {
+      "gpu_min_hz": 306000000,
+      "gpu_max_hz": 918000000,
+      "gpu_cur_hz": 306000000,
+      "gpu_pinned": false,
+      "emc_cur_hz": null,
+      "cpu_governor": "schedutil",
+      "cpu_max_khz": 1344000,
+      "jetson_clocks_raw": "SOC family:tegra234  Machine:NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super\nError: Run this script(/usr/bin/jetson_clocks) as a root user"
+    },
+    "power_mode": {
+      "mode_id": 1,
+      "name": "25W",
+      "raw": "NV Power Mode: 25W\n1"
+    },
+    "thermal_c": {
+      "cpu-thermal": 48.31,
+      "gpu-thermal": 48.97,
+      "soc0-thermal": 47.81,
+      "soc1-thermal": 48.5,
+      "soc2-thermal": 46.78,
+      "tj-thermal": 48.66
+    },
+    "load": {
+      "loadavg_1m": 1.75732421875,
+      "loadavg_5m": 0.9169921875,
+      "loadavg_15m": 0.5576171875,
+      "mem_total_kb": 7665004,
+      "mem_available_kb": 3716516
+    }
+  }
+}
