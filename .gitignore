@@ -6,6 +6,7 @@ training/checkpoints/
 training/exports/
 docs/notes
 models/
+data/
 
 # Python
 __pycache__/
