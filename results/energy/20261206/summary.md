@@ -24,17 +24,24 @@ All measurements are done with the `pet_lraspp_256_fp16.plan` engine in Power Mo
 | CUDA Graphs            | No           | Yes          | No           | Yes          |
 | Latency p50            | 2.02 ms      | 1.50 ms      | 1.82 ms      | 1.49 ms      |
 | Latency p99            | 2.05 ms      | 1.52 ms      | 1.84 ms      | 1.51 ms      |
+| GPU compute p50        | 1.89 ms      | 1.40 ms      | 1.72 ms      | 1.40 ms      |
+| Enqueue mean           | 1.28 ms      | 0.015 ms     | 0.92 ms      | 0.009 ms     |
 | Throughput             | 528 qps      | 715 qps      | 580 qps      | 715 qps      |
 | VDD_IN idle            | 3658 mW      | 3642 mW      | 5416 mW      | 5461 mW      |
 | VDD_IN mean            | 9783 mW      | 12476 mW     | 11590 mW     | 12578 mW     |
 | VDD_CPU_GPU_CV mean    | 4752 mW      | 5634 mW      | 5128 mW      | 5706 mW      |
 | VDD_SOC mean           | 2055 mW      | 3457 mW      | 3288 mW      | 3470 mW      |
 | Energy total           | 18.99 mJ/frame | 17.88 mJ/frame | 20.47 mJ/frame | 18.02 mJ/frame |
-| Energy marginal        | 11.89 mJ/frame | 12.66 mJ/frame | 10.91 mJ/frame | 10.20 mJ/frame |
-| GPU clock min          | 305 MHz      | 305 MHz      | 893 MHz      | 894 MHz      |
+| Energy marginal¹       | 11.89 mJ/frame | 12.66 mJ/frame | 10.91 mJ/frame | 10.20 mJ/frame |
+| GPU clock, steady min² | 894 MHz      | 894 MHz      | 893 MHz      | 894 MHz      |
+| Memory (EMC) clock mean | 2134 MHz    | 3190 MHz     | 3199 MHz     | 3199 MHz     |
 | Tj start / max         | 44.4 / 54.0 °C | 45.9 / 58.2 °C | 46.0 / 56.1 °C | 48.9 / 58.7 °C |
 | Wall, idle             | 5.8–5.9 W    | 5.8–6.0 W    | 8.0–8.2 W    | 8.1–8.3 W    |
 | Wall, inference        | 13.1–13.4 W  | 16.0–16.5 W  | 15.2–15.4 W  | 16.5–16.7 W  |
+
+¹ Marginal energy subtracts each state's own idle power. The dynamic idle is lower, so the clock ramp-up gets counted as inference cost. That's why the graph runs look different by this measure (12.7 vs 10.2 mJ) even though their totals are equal (17.9 vs 18.0 mJ). Compare totals across clock states.
+
+² In the dynamic runs the GPU clock starts at 305 MHz and ramps up within the first ~0.6 s, which is the 305 MHz "gpu clock min" in the logs. From then on it holds at about 900 MHz, the same as the pinned runs. The memory clock is different: in `dyn_plain` it stayed at 2133 MHz for the whole run, while the other three runs ran at 3199 MHz.
 
 ### Pipeline runs (steps 2, 5)
 
@@ -110,7 +117,7 @@ Start the pipeline in the terminal:
 ```bash
 cd ros2_ws
 source install/setup.bash
-ros2 launch tabletop_perception tabletop.launch.py
+ros2 launch tabletop_bringup tabletop.launch.py
 ```
 After 1 minute, run the following snippet in the EIBL terminal:
 
@@ -248,7 +255,13 @@ wrote /home/vdavid21/tabletop-perception/results/energy/20261206/pin_plain/resul
 
 ### Step 5: Pinned, pipeline under telemetry
 
-Same snippet as step 2, with `pin_pipeline` instead of `dyn_pipeline`:
+Start the pipeline in the terminal:
+
+```bash
+ros2 launch tabletop_bringup tabletop.launch.py
+```
+After 1 minute, run the same snippet as step 2, with `pin_pipeline` instead of `dyn_pipeline`
+in the EIBL terminal:
 
 ```bash
 python - $R/pin_pipeline <<'EOF'
@@ -305,6 +318,8 @@ python scripts/measure_energy.py $P --shapes image:1x3x256x256 --idle-seconds 60
 
 **Logs from the terminal:**
 ```text
+  WARNING: load average 0.95 — close other processes
+
 engine    pet_lraspp_256_fp16.plan
 power     25W  gpu 918000000 Hz  emc None Hz
 run dir   /home/vdavid21/tabletop-perception/results/energy/20261206/pin_graph
