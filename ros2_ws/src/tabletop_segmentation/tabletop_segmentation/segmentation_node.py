@@ -1,16 +1,14 @@
 from pathlib import Path
-
 import time
 
-import numpy as np
-from rclpy.time import Time
-
 import cv2
-import rclpy
 from cv_bridge import CvBridge
+import numpy as np
+import rclpy
 from rclpy.node import Node
-from rclpy.qos import (HistoryPolicy, QoSProfile, ReliabilityPolicy,
-                       qos_profile_sensor_data)
+from rclpy.qos import (HistoryPolicy, qos_profile_sensor_data, QoSProfile,
+                       ReliabilityPolicy)
+from rclpy.time import Time
 from sensor_msgs.msg import CompressedImage, Image
 
 from tabletop_segmentation.preprocess import preprocess, preprocess_pil
@@ -23,6 +21,14 @@ LATEST_FRAME_QOS = QoSProfile(
     history=HistoryPolicy.KEEP_LAST,
     depth=1,
 )
+
+# Inferences on a dummy input at startup, before the first camera frame.
+WARMUP_RUNS = 10
+# Frames left out of the timing stats, so first-call costs outside inference
+# (cv_bridge, resize, argmax, JPEG encoding) and the first message transport
+# don't skew them. Their worst case is logged once instead. A minimum: with
+# the overlay on, skipping extends to the first overlay frame.
+SKIP_FRAMES = 10
 
 # One BGR colour per class: pet, background, border.
 PALETTE = np.array([[0, 200, 0], [0, 0, 0], [0, 200, 255]], dtype=np.uint8)
@@ -71,12 +77,25 @@ class SegmentationNode(Node):
                              self.get_parameter('input_name').value,
                              self.get_parameter('output_name').value)
 
-        # Take the input size from the engine, so the two can't disagree.
-        _, _, height, width = self.engine.shapes[self.engine.input_name]
-        if height != width:
+        try:
+            # Take the input size from the engine, so the two can't disagree.
+            _, _, height, width = self.engine.shapes[self.engine.input_name]
+            if height != width:
+                raise RuntimeError(
+                    f'expected a square input, engine has {height}×{width}')
+            self.size = height
+
+            # Pay the one-time costs (lazy CUDA module loading and other
+            # first-call costs) here, not on the first frames. This does not
+            # keep the GPU clock up: with dynamic clocks the governor lowers
+            # it again as soon as the GPU goes idle.
+            dummy = np.zeros(self.engine.shapes[self.engine.input_name],
+                             dtype=np.float32)
+            for _ in range(WARMUP_RUNS):
+                self.engine.run(dummy)
+        except Exception:
             self.engine.close()
-            raise RuntimeError(f'expected a square input, engine has {height}×{width}')
-        self.size = height
+            raise
 
         self.bridge = CvBridge()
         self.mask_pub = self.create_publisher(
@@ -93,12 +112,18 @@ class SegmentationNode(Node):
                    if self.publish_overlay else 'off')
         self.get_logger().info(
             f'engine {engine_path.name}, input {self.size}×{self.size}, '
-            f'resize {method}, overlay {overlay}')
+            f'resize {method}, overlay {overlay}, warm-up {WARMUP_RUNS} runs')
 
         self.stats = {}
         self.frames = 0           # frames since the last report, for the Hz figure
         self.last_report = self.get_clock().now()
         self.overlay_counter = 0  # never reset: picks every n-th frame for the overlay
+        # The first overlay is on frame overlay_every_n; skip at least up to
+        # it, so the JPEG encoder's first-call cost stays out of the stats.
+        self.startup_frames = (max(SKIP_FRAMES, self.overlay_every_n)
+                               if self.publish_overlay else SKIP_FRAMES)
+        self.frames_to_skip = self.startup_frames
+        self.startup_max = {}     # worst case per stage over the skipped frames
 
     def make_preprocess(self, method: str):
         if method == 'pil':
@@ -125,8 +150,8 @@ class SegmentationNode(Node):
         self.mask_pub.publish(mask_msg)
         t4 = time.perf_counter()
         age = (self.get_clock().now() - Time.from_msg(msg.header.stamp)).nanoseconds / 1e9
-        timings = dict(convert=t1 - t0, preprocess=t2 - t1, inference=t3 - t2,
-                       mask=t4 - t3, age=age)
+        timings = {'convert': t1 - t0, 'preprocess': t2 - t1,
+                   'inference': t3 - t2, 'mask': t4 - t3, 'age': age}
 
         self.overlay_counter += 1
         if (self.overlay_pub is not None
@@ -153,8 +178,14 @@ class SegmentationNode(Node):
         self.overlay_pub.publish(msg)
 
     def record(self, **seconds):
-        for key, value in seconds.items():
-            self.stats.setdefault(key, []).append(value * 1000)
+        ms = {key: value * 1000 for key, value in seconds.items()}
+
+        if self.frames_to_skip > 0:
+            self.skip_startup_frame(ms)
+            return
+
+        for key, value in ms.items():
+            self.stats.setdefault(key, []).append(value)
         self.frames += 1
         now = self.get_clock().now()
         elapsed = (now - self.last_report).nanoseconds / 1e9
@@ -166,6 +197,21 @@ class SegmentationNode(Node):
             self.stats.clear()
             self.frames = 0
             self.last_report = now
+
+    def skip_startup_frame(self, ms):
+        """Keep a startup frame out of the stats, but track its worst case."""
+        for key, value in ms.items():
+            self.startup_max[key] = max(self.startup_max.get(key, 0.0), value)
+        self.frames_to_skip -= 1
+        # Start the first report window at the last skipped frame, so the
+        # Hz figure doesn't include startup.
+        self.last_report = self.get_clock().now()
+
+        if self.frames_to_skip == 0:
+            parts = '  '.join(f'{key} {value:.1f}'
+                              for key, value in self.startup_max.items())
+            self.get_logger().info(
+                f'startup (first {self.startup_frames} frames) [ms max]  {parts}')
 
     def destroy_node(self):
         self.engine.close()
