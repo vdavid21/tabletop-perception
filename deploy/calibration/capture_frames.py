@@ -11,7 +11,11 @@ Run on the Jetson with the camera running (e.g. the full launch with
 viewer:=true, so you can aim using the overlay in Foxglove), the workspace
 sourced and ~/venvs/tabletop active:
 
-    python deploy/calibration/capture_frames.py --out data/calibration/20261206
+    python deploy/calibration/capture_frames.py --out data/calibration/20261206 \
+        --board 9x6 --square-mm 17.318
+
+The board size goes into the folder's manifest.json, where calibrate.py
+reads it, so each folder records which board it was captured with.
 
 Hold each pose for about a second. The log shows a coverage grid: how many
 saved frames have board corners in each region of the image. Stops after
@@ -114,6 +118,7 @@ class CaptureNode(Node):
             'started_utc': datetime.now(timezone.utc).isoformat(timespec='seconds'),
             'topic': args.topic,
             'board_inner_corners': list(self.board),
+            'square_mm': args.square_mm,
             'git_commit': commit.strip() if commit else None,
             'git_dirty': bool(status.strip()) if status is not None else None,
             'image_size': None,
@@ -186,6 +191,9 @@ def main():
     parser.add_argument('--topic', default='/camera/image_raw')
     parser.add_argument('--camera-node', default='/camera/camera_node')
     parser.add_argument('--board', default='9x6', help='inner corners, across x down')
+    parser.add_argument('--square-mm', type=float, required=True,
+                        help='square size of the board shown, as make_checkerboard.py '
+                             'prints it; recorded in manifest.json')
     parser.add_argument('--rate', type=float, default=4.0, help='checks per second')
     parser.add_argument('--still-px', type=float, default=2.0,
                         help='max corner movement between checks to count as still')

@@ -10,6 +10,14 @@ trustworthy the result is.
 
 Several frame folders can be given (e.g. a second capture that fills image
 regions the first one missed); they must come from the same camera settings.
+Each folder's square size comes from its manifest.json (capture_frames.py
+records it); --square-mm is used only for folders whose manifest has none.
+Folders may use boards of different square size, e.g. a smaller board for
+the image regions close to the camera, but all with the --board corner count:
+
+    python deploy/calibration/calibrate.py data/calibration/20261209 \
+        data/calibration/20261210_small --board 9x6 --square-mm 17.318 \
+        --out results/calibration/20261210
 
 Outputs in --out:
     camera_info.yaml     ROS camera_info format, for a camera_info publisher later
@@ -62,22 +70,50 @@ def board_points(board, square_mm):
 
 
 def detect(gray, board):
-    """Sub-pixel corners as N×1×2 float32 and the method used, or (None, None).
+    """Sub-pixel corners as N×1×2 float32 and the detector used, or (None, None).
 
-    The sector-based detector is the more accurate one; the classic detector
-    with corner refinement is the fallback.
+    Either detector may find the board (the sector-based one copes better
+    with some views, the classic one with others), but every detection is
+    refined with cornerSubPix, so all views get the same corner estimate. On
+    our 820×616 frames the sector-based detector's own sub-pixel positions
+    were 0.2-0.4 px noisier and slightly biased in y; cornerSubPix moves
+    them onto the same positions as the refined classic corners.
     """
     found, corners = cv2.findChessboardCornersSB(
         gray, board, flags=cv2.CALIB_CB_NORMALIZE_IMAGE | cv2.CALIB_CB_ACCURACY)
-    if found:
-        return corners.astype(np.float32), 'sb'
-    found, corners = cv2.findChessboardCorners(
-        gray, board, flags=cv2.CALIB_CB_ADAPTIVE_THRESH | cv2.CALIB_CB_NORMALIZE_IMAGE)
-    if found:
-        criteria = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_MAX_ITER, 50, 1e-4)
-        corners = cv2.cornerSubPix(gray, corners, (5, 5), (-1, -1), criteria)
-        return corners.astype(np.float32), 'classic'
-    return None, None
+    method = 'sb'
+    if not found:
+        found, corners = cv2.findChessboardCorners(
+            gray, board,
+            flags=cv2.CALIB_CB_ADAPTIVE_THRESH | cv2.CALIB_CB_NORMALIZE_IMAGE)
+        method = 'classic'
+    if not found:
+        return None, None
+    criteria = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_MAX_ITER, 50, 1e-4)
+    corners = cv2.cornerSubPix(gray, corners.astype(np.float32), (5, 5), (-1, -1),
+                               criteria)
+    return corners, method
+
+
+def folder_square_mm(folder, board, fallback_mm):
+    """Square size for one frame folder and where it came from.
+
+    Taken from the folder's manifest.json (written by capture_frames.py),
+    else from --square-mm. Also checks the manifest's board matches --board.
+    """
+    manifest_path = folder / 'manifest.json'
+    manifest = (json.loads(manifest_path.read_text())
+                if manifest_path.exists() else {})
+    corners = manifest.get('board_inner_corners')
+    if corners is not None and tuple(corners) != board:
+        raise SystemExit(f'{folder} was captured with a {corners[0]}x{corners[1]} '
+                         f'board, not {board[0]}x{board[1]}')
+    if manifest.get('square_mm') is not None:
+        return float(manifest['square_mm']), 'manifest'
+    if fallback_mm is None:
+        raise SystemExit(f'{folder} has no square_mm in manifest.json; '
+                         'pass --square-mm')
+    return fallback_mm, '--square-mm'
 
 
 def calibrate(object_points, image_points, size, flags=0):
@@ -161,7 +197,9 @@ def main():
     parser.add_argument('frames', nargs='+',
                         help='one or more folders with captured PNG frames')
     parser.add_argument('--board', default='9x6', help='inner corners, across x down')
-    parser.add_argument('--square-mm', type=float, required=True)
+    parser.add_argument('--square-mm', type=float,
+                        help='square size for folders whose manifest.json does '
+                             'not record one (captures before it was recorded)')
     parser.add_argument('--out', required=True)
     parser.add_argument('--camera-name', default='imx219')
     parser.add_argument('--drop-factor', type=float, default=3.0,
@@ -174,7 +212,9 @@ def main():
     out = Path(args.out).expanduser()
     out.mkdir(parents=True, exist_ok=True)
     board = parse_board(args.board)
-    template = board_points(board, args.square_mm)
+    squares = {f: folder_square_mm(f, board, args.square_mm) for f in folders}
+    for f, (mm, source) in squares.items():
+        print(f'{f}: square {mm:g} mm (from {source})')
 
     # --- detect ----------------------------------------------------------
     files = [path for folder in folders for path in sorted(folder.glob('*.png'))]
@@ -201,7 +241,8 @@ def main():
         corners, method = detect(gray, board)
         name = path.name if len(folders) == 1 else f'{path.parent.name}/{path.name}'
         views.append({'file': name, 'path': path, 'method': method,
-                      'corners': corners})
+                      'corners': corners,
+                      'square_mm': squares[path.parent.resolve()][0]})
     found = [v for v in views if v['corners'] is not None]
     print(f'{len(files)} frames, board found in {len(found)} '
           f'({sum(v["method"] == "sb" for v in found)} sector-based, '
@@ -214,7 +255,7 @@ def main():
 
     # --- calibrate, drop outliers, calibrate again -----------------------
     def run(selected):
-        return calibrate([template] * len(selected),
+        return calibrate([board_points(board, v['square_mm']) for v in selected],
                          [v['corners'] for v in selected], size,
                          cv2.CALIB_FIX_K3 if args.fix_k3 else 0)
 
@@ -273,7 +314,8 @@ def main():
         'opencv': cv2.__version__,
         'frame_folders': [str(f) for f in folders],
         'board_inner_corners': list(board),
-        'square_mm': args.square_mm,
+        'square_mm_by_folder': {str(f): {'square_mm': mm, 'from': source}
+                                for f, (mm, source) in squares.items()},
         'image_size': list(size),
         'model': 'pinhole, plumb_bob (k1, k2, p1, p2, k3)'
                  + (', k3 held at 0' if args.fix_k3 else ''),
@@ -290,7 +332,8 @@ def main():
         'projection_alpha0': p.tolist(),
         'coverage_corners': counts.tolist(),
         'views': [{'file': v['file'], 'sha256_16': sha256_16(v['path']),
-                   'method': v['method'], 'error_px': float(e),
+                   'method': v['method'], 'square_mm': v['square_mm'],
+                   'error_px': float(e),
                    'tilt_deg': t, 'distance_mm': d}
                   for v, e, t, d in zip(used, result['per_view'], tilts, distances)],
         'dropped': [{'file': v['file'], 'sha256_16': sha256_16(v['path']),
