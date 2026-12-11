@@ -50,6 +50,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 
 import cv2
 import numpy as np
@@ -172,6 +173,27 @@ def distortion_shift(k, dist, size, step=10):
     return float(shift.max()), float(shift.mean()), worst.tolist()
 
 
+def scripts_git_state():
+    """Commit of the calibration scripts, and whether they differ from it.
+
+    "Modified" looks only at the tracked files in this script's folder, so
+    new result files elsewhere in the repo don't count. Returns (None, None)
+    outside a git checkout.
+    """
+    here = str(Path(__file__).resolve().parent)
+    try:
+        commit = subprocess.run(['git', '-C', here, 'rev-parse', '--short', 'HEAD'],
+                                capture_output=True, text=True, timeout=10)
+        status = subprocess.run(['git', '-C', here, 'status', '--porcelain',
+                                 '--untracked-files=no', '--', '.'],
+                                capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return None, None
+    if commit.returncode != 0 or status.returncode != 0:
+        return None, None
+    return commit.stdout.strip(), bool(status.stdout.strip())
+
+
 def sha256_16(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()[:16]
 
@@ -216,6 +238,10 @@ def main():
     out = Path(args.out).expanduser()
     out.mkdir(parents=True, exist_ok=True)
     board = parse_board(args.board)
+    git_commit, git_modified = scripts_git_state()
+    if git_modified:
+        print(f'warning: deploy/calibration differs from commit {git_commit}; '
+              'commit first, so the result names the code that produced it')
     squares = {f: folder_square_mm(f, board, args.square_mm) for f in folders}
     for f, (mm, source) in squares.items():
         print(f'{f}: square {mm:g} mm (from {source})')
@@ -271,7 +297,15 @@ def main():
     result = run(used) if dropped else first
 
     # --- report ----------------------------------------------------------
-    k, dist, std = result['K'], result['dist'], result['std']
+    k, dist, std = result['K'], result['dist'], result['std'].copy()
+    # OpenCV reports a standard deviation of 0 for every parameter it does not
+    # estimate itself. With --fix-aspect it estimates fy and sets fx = fy, so
+    # fx shares fy's uncertainty. With --fix-k3, k3 is held at 0 and has no
+    # uncertainty; it is reported as held (None in the JSON).
+    if args.fix_aspect:
+        std[0] = std[1]
+    if args.fix_k3:
+        std[8] = np.nan
     tilts, distances = view_geometry(result['rvecs'], result['tvecs'])
     counts = coverage([v['corners'] for v in used], size)
     fov = fov_degrees(k, size)
@@ -286,8 +320,9 @@ def main():
     print(f'cx {k[0, 2]:8.2f} ± {std[2]:.2f} px    cy {k[1, 2]:8.2f} ± {std[3]:.2f} px'
           f'    (image centre {size[0] / 2:.1f}, {size[1] / 2:.1f})')
     names = ['k1', 'k2', 'p1', 'p2', 'k3']
-    print('distortion  ' + '  '.join(f'{n} {d:+.4f} ± {s:.4f}'
-                                     for n, d, s in zip(names, dist, std[4:9])))
+    print('distortion  ' + '  '.join(
+        f'{n} {d:+.4f} (held)' if np.isnan(s) else f'{n} {d:+.4f} ± {s:.4f}'
+        for n, d, s in zip(names, dist, std[4:9])))
     print(f'distortion shift  max {shift_max:.1f} px (at x {shift_where[0]:.0f}, '
           f'y {shift_where[1]:.0f}), mean {shift_mean:.1f} px'
           + ('    [k3 held at 0]' if args.fix_k3 else '')
@@ -318,6 +353,8 @@ def main():
     report = {
         'created_utc': datetime.now(timezone.utc).isoformat(timespec='seconds'),
         'opencv': cv2.__version__,
+        'scripts_git_commit': git_commit,
+        'scripts_modified': git_modified,
         'frame_folders': [str(f) for f in folders],
         'board_inner_corners': list(board),
         'square_mm_by_folder': {str(f): {'square_mm': mm, 'from': source}
@@ -331,8 +368,8 @@ def main():
         'drop_limit_px': limit,
         'K': k.tolist(),
         'dist': dist.tolist(),
-        'std': {'fx': std[0], 'fy': std[1], 'cx': std[2], 'cy': std[3],
-                **dict(zip(names, std[4:9]))},
+        'std': {name: None if np.isnan(s) else float(s)
+                for name, s in zip(['fx', 'fy', 'cx', 'cy'] + names, std[:9])},
         'distortion_shift_px': {'max': shift_max, 'mean': shift_mean,
                                 'max_at': shift_where},
         'fov_deg': {'horizontal': fov[0], 'vertical': fov[1], 'diagonal': fov[2]},
