@@ -1,0 +1,20 @@
+image_width: 820
+image_height: 616
+camera_name: imx219
+camera_matrix:
+  rows: 3
+  cols: 3
+  data: [639.5257387, 0, 416.0628379, 0, 639.5257387, 299.8139394, 0, 0, 1]
+distortion_model: plumb_bob
+distortion_coefficients:
+  rows: 1
+  cols: 5
+  data: [0.1881094076, -0.4309458808, -0.001853508746, -0.0002919313782, 0.2222709467]
+rectification_matrix:
+  rows: 3
+  cols: 3
+  data: [1, 0, 0, 0, 1, 0, 0, 0, 1]
+projection_matrix:
+  rows: 3
+  cols: 4
+  data: [651.9747925, 0, 415.5605145, 0, 0, 653.6424561, 298.481262, 0, 0, 0, 1, 0]
