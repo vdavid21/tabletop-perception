@@ -118,9 +118,11 @@ def folder_square_mm(folder, board, fallback_mm):
 
 def calibrate(object_points, image_points, size, flags=0):
     """Run the calibration; return a dict of results."""
+    # Start from an identity matrix: with CALIB_FIX_ASPECT_RATIO, OpenCV keeps
+    # the start's fx/fy ratio (1); otherwise the start values are ignored.
     (rms, k, dist, rvecs, tvecs, std_intrinsic, _,
      per_view) = cv2.calibrateCameraExtended(
-        object_points, image_points, size, None, None, flags=flags)
+        object_points, image_points, size, np.eye(3), None, flags=flags)
     return {'rms': rms, 'K': k, 'dist': dist.ravel()[:5], 'rvecs': rvecs,
             'tvecs': tvecs, 'std': std_intrinsic.ravel(),
             'per_view': per_view.ravel()}
@@ -206,6 +208,8 @@ def main():
                         help='drop views whose error exceeds this × the median')
     parser.add_argument('--fix-k3', action='store_true',
                         help='hold k3 at 0 (simpler model: k1, k2, p1, p2)')
+    parser.add_argument('--fix-aspect', action='store_true',
+                        help='force fx = fy (square pixels, same scaling on both axes)')
     args = parser.parse_args()
 
     folders = [Path(f).expanduser().resolve() for f in args.frames]
@@ -257,7 +261,8 @@ def main():
     def run(selected):
         return calibrate([board_points(board, v['square_mm']) for v in selected],
                          [v['corners'] for v in selected], size,
-                         cv2.CALIB_FIX_K3 if args.fix_k3 else 0)
+                         (cv2.CALIB_FIX_K3 if args.fix_k3 else 0)
+                         | (cv2.CALIB_FIX_ASPECT_RATIO if args.fix_aspect else 0))
 
     first = run(found)
     limit = args.drop_factor * float(np.median(first['per_view']))
@@ -285,7 +290,8 @@ def main():
                                      for n, d, s in zip(names, dist, std[4:9])))
     print(f'distortion shift  max {shift_max:.1f} px (at x {shift_where[0]:.0f}, '
           f'y {shift_where[1]:.0f}), mean {shift_mean:.1f} px'
-          + ('    [k3 held at 0]' if args.fix_k3 else ''))
+          + ('    [k3 held at 0]' if args.fix_k3 else '')
+          + ('    [fx = fy]' if args.fix_aspect else ''))
     print(f'field of view  {fov[0]:.1f}° horizontal, {fov[1]:.1f}° vertical, '
           f'{fov[2]:.1f}° diagonal (pinhole, distortion ignored)')
     print(f'views  tilt {min(tilts):.0f}–{max(tilts):.0f}° (median {np.median(tilts):.0f}°), '
@@ -318,7 +324,8 @@ def main():
                                 for f, (mm, source) in squares.items()},
         'image_size': list(size),
         'model': 'pinhole, plumb_bob (k1, k2, p1, p2, k3)'
-                 + (', k3 held at 0' if args.fix_k3 else ''),
+                 + (', k3 held at 0' if args.fix_k3 else '')
+                 + (', fx = fy' if args.fix_aspect else ''),
         'rms_px_all_views': first['rms'],
         'rms_px': result['rms'],
         'drop_limit_px': limit,
