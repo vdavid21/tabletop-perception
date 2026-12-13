@@ -1,0 +1,22 @@
+session,block,lighting,role,note
+heldout/20261211_211458_panel_3000K_low,heldout,panel_3000K_low,test-unseen,
+heldout/20261211_214734_panel_4000K_medium,heldout,panel_4000K_medium,test-unseen,
+heldout/20261211_221414_panel_6200K_bright,heldout,panel_6200K_bright,test-unseen,
+heldout/20261211_224909_room_light,heldout,room_light,test-unseen,
+heldout/20261213_115516_daylight,heldout,daylight,test-unseen,cloudy-natural-light
+heldout/20261213_145756_panel_3000K_low,heldout,panel_3000K_low,test-unseen,test-unseen
+train/20261211_204648_panel_3000K_low,train,panel_3000K_low,train,
+train/20261211_210139_panel_3000K_low_val,train,panel_3000K_low,validation,
+train/20261211_210744_panel_3000K_low_val_seen,train,panel_3000K_low,test-seen,
+train/20261211_212427_panel_4000K_medium,train,panel_4000K_medium,train,lighting changes after scene_0008 (contact sheet); cause unknown
+train/20261211_213810_panel_4000K_medium_val,train,panel_4000K_medium,validation,
+train/20261211_214149_panel_4000K_medium_val_seen,train,panel_4000K_medium,test-seen,
+train/20261211_215536_panel_6200K_bright,train,panel_6200K_bright,train,
+train/20261211_220443_panel_6200K_bright_val,train,panel_6200K_bright,validation,
+train/20261211_220808_panel_6200K_bright_val_seen,train,panel_6200K_bright,test-seen,
+train/20261211_222319_room_light,train,room_light,train,
+train/20261211_223448_room_light_val,train,room_light,validation,
+train/20261211_223938_room_light_val_seen,train,room_light,test-seen,
+train/20261213_112819_daylight,train,daylight,train,cloudy-natural-light
+train/20261213_114212_daylight_val,train,daylight,validation,cloudy-natural-light
+train/20261213_114548_daylight_val_seen,train,daylight,test-seen,cloudy-natural-light
