@@ -1,11 +1,11 @@
-coco_to_masks.py, 2026-12-16T18:17:51, commit f55626f
+coco_to_masks.py, 2026-12-16T18:46:26, commit ef43f7d
 exports:
-    data/exports/2026-12-16b/test-seen/annotations/instances_default.json  (32 images, sha256 1c284b9c0bbae335)
-    data/exports/2026-12-16b/test-unseen/annotations/instances_default.json  (62 images, sha256 da8a131aee5260cf)
-    data/exports/2026-12-16b/train/annotations/instances_default.json  (107 images, sha256 d42409130d457b6e)
-    data/exports/2026-12-16b/validation/annotations/instances_default.json  (31 images, sha256 567edaded473f26f)
-sessions: deploy/dataset/sessions.csv  (sha256 ab76966fdd868d93)
-excluded: deploy/dataset/excluded.csv  (sha256 2a7b379f0f2b88e1)
+    deploy/dataset/labels/test-seen.json  (32 images, sha256 d182130528934ffa)
+    deploy/dataset/labels/test-unseen.json  (62 images, sha256 62c2fa408cc756e1)
+    deploy/dataset/labels/train.json  (107 images, sha256 adcda1e6a015eef7)
+    deploy/dataset/labels/validation.json  (31 images, sha256 768a9b489dd69fce)
+sessions: deploy/dataset/sessions.csv  (sha256 e3058e0d0939c2f6)
+excluded: deploy/dataset/excluded.csv  (sha256 b2dff7f016865d0e)
 captures: data/captures
 held-out tags: checked
 
