@@ -1,0 +1,289 @@
+coco_to_masks.py, 2026-12-16T18:17:51, commit f55626f
+exports:
+    data/exports/2026-12-16b/test-seen/annotations/instances_default.json  (32 images, sha256 1c284b9c0bbae335)
+    data/exports/2026-12-16b/test-unseen/annotations/instances_default.json  (62 images, sha256 da8a131aee5260cf)
+    data/exports/2026-12-16b/train/annotations/instances_default.json  (107 images, sha256 d42409130d457b6e)
+    data/exports/2026-12-16b/validation/annotations/instances_default.json  (31 images, sha256 567edaded473f26f)
+sessions: deploy/dataset/sessions.csv  (sha256 ab76966fdd868d93)
+excluded: deploy/dataset/excluded.csv  (sha256 2a7b379f0f2b88e1)
+captures: data/captures
+held-out tags: checked
+
+107 train, 31 validation, 32 test-seen, 62 test-unseen frames
+
+class              train  validation   test-seen test-unseen      pixels   share
+background                                                      96482512  82.33%
+cup                   86          24          14          43    13385221  11.42%
+coin                  56          21          12          41      451190   0.39%
+spoon                 39          10          12          40     2406691   2.05%
+fork                  50          13          14          25     1520649   1.30%
+knife                 57          19          22          33     2941577   2.51%
+ignore                 0           0           0           0           0   0.00%
+
+held-out tags (instances per role)
+    coin    bronze (5cent)                  11 test-unseen
+    coin    gold (50cent)                   14 test-unseen
+    coin    silver (1/2fr)                  16 test-unseen
+    cup     Christmas mug                   7 test-unseen
+    cup     Cider mug                       7 test-unseen
+    cup     PSI mug                         8 test-unseen
+    cup     espresso cup                    21 test-unseen
+    fork    wide metal                      25 test-unseen
+    knife   kitchen metal                   21 test-unseen
+    knife   wide metal                      12 test-unseen
+    spoon   wide metal                      22 test-unseen
+    spoon   wooden                          18 test-unseen
+
+frames without objects (16): check that each was really labelled
+    train       train/20261211_204648_panel_3000K_low/scene_0000.png
+    train       train/20261211_215536_panel_6200K_bright/scene_0016.png
+    train       train/20261211_222319_room_light/scene_0000.png
+    train       train/20261211_222319_room_light/scene_0015.png
+    train       train/20261211_222319_room_light/scene_0016.png
+    train       train/20261211_222319_room_light/scene_0017.png
+    train       train/20261213_112819_daylight/scene_0000.png
+    validation  train/20261211_213810_panel_4000K_medium_val/scene_0000.png
+    validation  train/20261211_220443_panel_6200K_bright_val/scene_0000.png
+    test-seen   train/20261211_210744_panel_3000K_low_val_seen/scene_0000.png
+    test-seen   train/20261211_220808_panel_6200K_bright_val_seen/scene_0000.png
+    test-seen   train/20261211_223938_room_light_val_seen/scene_0000.png
+    test-seen   train/20261213_114548_daylight_val_seen/scene_0000.png
+    test-unseen heldout/20261211_214734_panel_4000K_medium/scene_0008.png
+    test-unseen heldout/20261213_115516_daylight/scene_0000.png
+    test-unseen heldout/20261213_145756_panel_3000K_low/scene_0000.png
+
+232 frames converted, 0 warning(s), 16 without objects
+
+objects per frame (held-out tags in brackets)
+heldout/20261211_211458_panel_3000K_low/scene_0001.png (test-unseen): #1 cup (Cider mug), #2 knife (wide metal)
+heldout/20261211_211458_panel_3000K_low/scene_0002.png (test-unseen): #3 coin (gold (50cent)), #4 cup (Christmas mug)
+heldout/20261211_211458_panel_3000K_low/scene_0003.png (test-unseen): #5 fork (wide metal), #6 coin (gold (50cent)), #7 coin (bronze (5cent)), #8 cup (espresso cup)
+heldout/20261211_211458_panel_3000K_low/scene_0004.png (test-unseen): #9 spoon (wide metal), #10 spoon (wooden)
+heldout/20261211_211458_panel_3000K_low/scene_0005.png (test-unseen): #11 coin (silver (1/2fr)), #12 knife (kitchen metal), #13 cup (PSI mug)
+heldout/20261211_211458_panel_3000K_low/scene_0006.png (test-unseen): #14 knife (kitchen metal), #15 cup (espresso cup), #16 coin (silver (1/2fr))
+heldout/20261211_214734_panel_4000K_medium/scene_0001.png (test-unseen): #17 spoon (wide metal), #18 fork (wide metal)
+heldout/20261211_214734_panel_4000K_medium/scene_0002.png (test-unseen): #19 cup (espresso cup), #20 fork (wide metal), #21 knife (kitchen metal)
+heldout/20261211_214734_panel_4000K_medium/scene_0003.png (test-unseen): #22 cup (PSI mug), #23 spoon (wooden)
+heldout/20261211_214734_panel_4000K_medium/scene_0004.png (test-unseen): #24 coin (gold (50cent)), #25 cup (Cider mug)
+heldout/20261211_214734_panel_4000K_medium/scene_0005.png (test-unseen): #26 coin (bronze (5cent)), #27 coin (silver (1/2fr)), #28 coin (gold (50cent))
+heldout/20261211_214734_panel_4000K_medium/scene_0006.png (test-unseen): #29 spoon (wide metal), #30 cup (espresso cup), #31 coin (gold (50cent))
+heldout/20261211_214734_panel_4000K_medium/scene_0008.png (test-unseen): no objects
+heldout/20261211_214734_panel_4000K_medium/scene_0010.png (test-unseen): #32 knife (kitchen metal), #33 fork (wide metal)
+heldout/20261211_214734_panel_4000K_medium/scene_0011.png (test-unseen): #34 fork (wide metal), #35 spoon (wide metal)
+heldout/20261211_214734_panel_4000K_medium/scene_0012.png (test-unseen): #36 coin (silver (1/2fr)), #37 cup (espresso cup), #38 knife (kitchen metal)
+heldout/20261211_221414_panel_6200K_bright/scene_0001.png (test-unseen): #39 knife (kitchen metal), #40 cup (PSI mug)
+heldout/20261211_221414_panel_6200K_bright/scene_0002.png (test-unseen): #41 spoon (wooden), #42 coin (gold (50cent)), #43 fork (wide metal)
+heldout/20261211_221414_panel_6200K_bright/scene_0003.png (test-unseen): #44 coin (bronze (5cent)), #45 knife (wide metal), #46 cup (Christmas mug)
+heldout/20261211_221414_panel_6200K_bright/scene_0004.png (test-unseen): #47 cup (espresso cup), #48 cup (Cider mug), #49 spoon (wide metal), #50 fork (wide metal)
+heldout/20261211_221414_panel_6200K_bright/scene_0005.png (test-unseen): #51 coin (gold (50cent)), #52 coin (silver (1/2fr)), #53 fork (wide metal), #54 spoon (wide metal)
+heldout/20261211_221414_panel_6200K_bright/scene_0006.png (test-unseen): #55 coin (bronze (5cent)), #56 cup (espresso cup), #57 knife (wide metal), #58 coin (silver (1/2fr)), #59 coin (gold (50cent)), #60 fork (wide metal)
+heldout/20261211_221414_panel_6200K_bright/scene_0007.png (test-unseen): #61 fork (wide metal), #62 knife (wide metal), #63 spoon (wide metal)
+heldout/20261211_221414_panel_6200K_bright/scene_0008.png (test-unseen): #64 knife (wide metal), #65 knife (kitchen metal)
+heldout/20261211_221414_panel_6200K_bright/scene_0009.png (test-unseen): #66 knife (kitchen metal), #67 fork (wide metal), #68 spoon (wide metal)
+heldout/20261211_221414_panel_6200K_bright/scene_0010.png (test-unseen): #69 spoon (wooden), #70 cup (PSI mug), #71 knife (kitchen metal), #72 knife (wide metal)
+heldout/20261211_221414_panel_6200K_bright/scene_0011.png (test-unseen): #73 spoon (wide metal), #74 cup (PSI mug)
+heldout/20261211_221414_panel_6200K_bright/scene_0012.png (test-unseen): #75 cup (Christmas mug), #76 spoon (wide metal)
+heldout/20261211_224909_room_light/scene_0001.png (test-unseen): #77 fork (wide metal), #78 cup (PSI mug), #79 coin (silver (1/2fr))
+heldout/20261211_224909_room_light/scene_0002.png (test-unseen): #80 cup (espresso cup), #81 spoon (wide metal), #82 coin (silver (1/2fr))
+heldout/20261211_224909_room_light/scene_0003.png (test-unseen): #83 cup (espresso cup), #84 spoon (wide metal), #85 knife (kitchen metal), #86 fork (wide metal), #87 coin (gold (50cent))
+heldout/20261211_224909_room_light/scene_0004.png (test-unseen): #88 spoon (wooden), #89 cup (Cider mug)
+heldout/20261211_224909_room_light/scene_0005.png (test-unseen): #90 spoon (wooden), #91 fork (wide metal), #92 coin (gold (50cent)), #93 coin (silver (1/2fr)), #94 spoon (wide metal)
+heldout/20261211_224909_room_light/scene_0006.png (test-unseen): #95 coin (silver (1/2fr)), #96 cup (espresso cup), #97 coin (gold (50cent)), #98 knife (kitchen metal), #99 fork (wide metal)
+heldout/20261211_224909_room_light/scene_0007.png (test-unseen): #100 coin (gold (50cent)), #101 spoon (wooden), #102 coin (bronze (5cent)), #103 cup (espresso cup)
+heldout/20261211_224909_room_light/scene_0008.png (test-unseen): #104 cup (Christmas mug), #105 spoon (wide metal), #106 knife (kitchen metal)
+heldout/20261211_224909_room_light/scene_0009.png (test-unseen): #107 cup (espresso cup), #108 fork (wide metal), #109 spoon (wooden)
+heldout/20261211_224909_room_light/scene_0010.png (test-unseen): #110 cup (espresso cup), #111 fork (wide metal), #112 spoon (wooden)
+heldout/20261211_224909_room_light/scene_0011.png (test-unseen): #113 knife (wide metal), #114 cup (espresso cup), #115 spoon (wide metal)
+heldout/20261211_224909_room_light/scene_0012.png (test-unseen): #116 knife (wide metal), #117 knife (kitchen metal), #118 spoon (wide metal), #119 cup (espresso cup)
+heldout/20261211_224909_room_light/scene_0013.png (test-unseen): #120 knife (kitchen metal), #121 spoon (wooden)
+heldout/20261211_224909_room_light/scene_0014.png (test-unseen): #122 spoon (wooden), #123 knife (kitchen metal)
+heldout/20261213_115516_daylight/scene_0000.png (test-unseen): no objects
+heldout/20261213_115516_daylight/scene_0001.png (test-unseen): #124 fork (wide metal), #125 coin (bronze (5cent)), #126 cup (espresso cup)
+heldout/20261213_115516_daylight/scene_0002.png (test-unseen): #127 spoon (wooden), #128 knife (kitchen metal)
+heldout/20261213_115516_daylight/scene_0003.png (test-unseen): #129 coin (bronze (5cent)), #130 cup (Cider mug), #131 knife (wide metal), #132 cup (espresso cup), #133 fork (wide metal)
+heldout/20261213_115516_daylight/scene_0004.png (test-unseen): #134 cup (PSI mug), #135 fork (wide metal), #136 knife (wide metal)
+heldout/20261213_115516_daylight/scene_0005.png (test-unseen): #137 coin (silver (1/2fr)), #138 coin (bronze (5cent)), #139 spoon (wide metal), #140 fork (wide metal)
+heldout/20261213_115516_daylight/scene_0006.png (test-unseen): #141 knife (wide metal), #142 spoon (wooden), #143 cup (Christmas mug)
+heldout/20261213_115516_daylight/scene_0007.png (test-unseen): #144 cup (espresso cup), #145 coin (silver (1/2fr)), #146 cup (Christmas mug), #147 fork (wide metal)
+heldout/20261213_115516_daylight/scene_0008.png (test-unseen): #148 spoon (wooden), #149 spoon (wide metal)
+heldout/20261213_115516_daylight/scene_0009.png (test-unseen): #150 spoon (wide metal), #151 spoon (wooden)
+heldout/20261213_115516_daylight/scene_0010.png (test-unseen): #152 coin (silver (1/2fr)), #153 cup (PSI mug), #154 knife (kitchen metal), #155 coin (bronze (5cent))
+heldout/20261213_115516_daylight/scene_0011.png (test-unseen): #156 spoon (wide metal), #157 cup (Cider mug), #158 coin (silver (1/2fr))
+heldout/20261213_115516_daylight/scene_0012.png (test-unseen): #159 knife (kitchen metal), #160 coin (silver (1/2fr)), #161 spoon (wooden), #162 coin (bronze (5cent))
+heldout/20261213_145756_panel_3000K_low/scene_0000.png (test-unseen): no objects
+heldout/20261213_145756_panel_3000K_low/scene_0001.png (test-unseen): #163 coin (gold (50cent)), #164 knife (kitchen metal), #165 cup (Cider mug), #166 coin (bronze (5cent))
+heldout/20261213_145756_panel_3000K_low/scene_0002.png (test-unseen): #167 knife (kitchen metal), #168 fork (wide metal), #169 spoon (wide metal)
+heldout/20261213_145756_panel_3000K_low/scene_0003.png (test-unseen): #170 knife (wide metal), #171 cup (Christmas mug), #172 coin (silver (1/2fr))
+heldout/20261213_145756_panel_3000K_low/scene_0004.png (test-unseen): #173 fork (wide metal), #174 cup (espresso cup), #175 spoon (wooden)
+heldout/20261213_145756_panel_3000K_low/scene_0005.png (test-unseen): #176 cup (espresso cup), #177 coin (gold (50cent)), #178 spoon (wide metal), #179 fork (wide metal)
+heldout/20261213_145756_panel_3000K_low/scene_0006.png (test-unseen): #180 spoon (wooden), #181 knife (kitchen metal), #182 cup (espresso cup)
+train/20261211_204648_panel_3000K_low/scene_0000.png (train): no objects
+train/20261211_204648_panel_3000K_low/scene_0001.png (train): #1 knife, #2 cup
+train/20261211_204648_panel_3000K_low/scene_0002.png (train): #3 cup, #4 cup
+train/20261211_204648_panel_3000K_low/scene_0003.png (train): #5 cup, #6 spoon, #7 cup
+train/20261211_204648_panel_3000K_low/scene_0004.png (train): #8 spoon, #9 cup, #10 cup
+train/20261211_204648_panel_3000K_low/scene_0005.png (train): #11 coin, #12 knife, #13 spoon, #14 coin
+train/20261211_204648_panel_3000K_low/scene_0006.png (train): #15 cup, #16 knife, #17 coin, #18 coin
+train/20261211_204648_panel_3000K_low/scene_0007.png (train): #19 coin, #20 coin, #21 cup, #22 knife
+train/20261211_204648_panel_3000K_low/scene_0008.png (train): #23 cup, #24 fork, #25 spoon, #26 knife
+train/20261211_204648_panel_3000K_low/scene_0010.png (train): #27 cup, #28 cup
+train/20261211_204648_panel_3000K_low/scene_0011.png (train): #29 fork, #30 cup, #31 cup
+train/20261211_204648_panel_3000K_low/scene_0012.png (train): #32 cup, #33 fork
+train/20261211_204648_panel_3000K_low/scene_0013.png (train): #34 fork, #35 cup
+train/20261211_204648_panel_3000K_low/scene_0014.png (train): #36 fork, #37 fork, #38 cup
+train/20261211_204648_panel_3000K_low/scene_0015.png (train): #39 fork, #40 fork
+train/20261211_204648_panel_3000K_low/scene_0016.png (train): #41 cup, #42 fork
+train/20261211_204648_panel_3000K_low/scene_0017.png (train): #43 coin, #44 spoon, #45 coin
+train/20261211_204648_panel_3000K_low/scene_0018.png (train): #46 fork, #47 knife, #48 coin, #49 coin
+train/20261211_204648_panel_3000K_low/scene_0019.png (train): #50 fork, #51 knife, #52 knife
+train/20261211_204648_panel_3000K_low/scene_0020.png (train): #53 cup, #54 knife
+train/20261211_204648_panel_3000K_low/scene_0021.png (train): #55 spoon, #56 knife, #57 cup
+train/20261211_210139_panel_3000K_low_val/scene_0001.png (validation): #1 coin, #2 spoon, #3 knife
+train/20261211_210139_panel_3000K_low_val/scene_0002.png (validation): #4 cup, #5 fork
+train/20261211_210139_panel_3000K_low_val/scene_0003.png (validation): #6 cup, #7 coin, #8 fork
+train/20261211_210139_panel_3000K_low_val/scene_0004.png (validation): #9 knife, #10 cup
+train/20261211_210139_panel_3000K_low_val/scene_0005.png (validation): #11 cup, #12 fork
+train/20261211_210139_panel_3000K_low_val/scene_0006.png (validation): #13 knife, #14 spoon
+train/20261211_210139_panel_3000K_low_val/scene_0007.png (validation): #15 knife, #16 cup
+train/20261211_210744_panel_3000K_low_val_seen/scene_0000.png (test-seen): no objects
+train/20261211_210744_panel_3000K_low_val_seen/scene_0001.png (test-seen): #1 cup, #2 fork
+train/20261211_210744_panel_3000K_low_val_seen/scene_0002.png (test-seen): #3 spoon, #4 knife
+train/20261211_210744_panel_3000K_low_val_seen/scene_0003.png (test-seen): #5 knife, #6 coin
+train/20261211_210744_panel_3000K_low_val_seen/scene_0004.png (test-seen): #7 knife, #8 cup
+train/20261211_210744_panel_3000K_low_val_seen/scene_0005.png (test-seen): #9 fork, #10 spoon
+train/20261211_212427_panel_4000K_medium/scene_0001.png (train): #58 spoon, #59 cup
+train/20261211_212427_panel_4000K_medium/scene_0002.png (train): #60 spoon, #61 fork
+train/20261211_212427_panel_4000K_medium/scene_0003.png (train): #62 fork, #63 spoon
+train/20261211_212427_panel_4000K_medium/scene_0004.png (train): #64 knife, #65 coin
+train/20261211_212427_panel_4000K_medium/scene_0005.png (train): #66 cup, #67 knife, #68 fork
+train/20261211_212427_panel_4000K_medium/scene_0006.png (train): #69 cup, #70 cup
+train/20261211_212427_panel_4000K_medium/scene_0007.png (train): #71 cup, #72 cup, #73 knife
+train/20261211_212427_panel_4000K_medium/scene_0008.png (train): #74 cup, #75 knife, #76 cup
+train/20261211_212427_panel_4000K_medium/scene_0009.png (train): #77 cup, #78 fork, #79 knife
+train/20261211_212427_panel_4000K_medium/scene_0010.png (train): #80 fork, #81 spoon
+train/20261211_212427_panel_4000K_medium/scene_0011.png (train): #82 knife, #83 coin, #84 coin
+train/20261211_212427_panel_4000K_medium/scene_0012.png (train): #85 cup, #86 coin, #87 coin
+train/20261211_212427_panel_4000K_medium/scene_0013.png (train): #88 cup, #89 cup
+train/20261211_212427_panel_4000K_medium/scene_0014.png (train): #90 coin, #91 fork, #92 knife, #93 coin
+train/20261211_212427_panel_4000K_medium/scene_0015.png (train): #94 cup, #95 knife, #96 cup
+train/20261211_212427_panel_4000K_medium/scene_0017.png (train): #97 knife, #98 cup
+train/20261211_212427_panel_4000K_medium/scene_0018.png (train): #99 cup
+train/20261211_212427_panel_4000K_medium/scene_0019.png (train): #100 spoon
+train/20261211_212427_panel_4000K_medium/scene_0020.png (train): #101 cup, #102 spoon
+train/20261211_212427_panel_4000K_medium/scene_0021.png (train): #103 fork, #104 cup, #105 cup
+train/20261211_212427_panel_4000K_medium/scene_0022.png (train): #106 knife, #107 fork
+train/20261211_213810_panel_4000K_medium_val/scene_0000.png (validation): no objects
+train/20261211_213810_panel_4000K_medium_val/scene_0001.png (validation): #17 knife, #18 cup
+train/20261211_213810_panel_4000K_medium_val/scene_0002.png (validation): #19 coin, #20 cup
+train/20261211_213810_panel_4000K_medium_val/scene_0003.png (validation): #21 knife, #22 fork
+train/20261211_213810_panel_4000K_medium_val/scene_0004.png (validation): #23 cup, #24 fork
+train/20261211_213810_panel_4000K_medium_val/scene_0005.png (validation): #25 cup, #26 fork, #27 spoon, #28 coin
+train/20261211_214149_panel_4000K_medium_val_seen/scene_0001.png (test-seen): #11 spoon, #12 knife
+train/20261211_214149_panel_4000K_medium_val_seen/scene_0002.png (test-seen): #13 cup
+train/20261211_214149_panel_4000K_medium_val_seen/scene_0003.png (test-seen): #14 fork, #15 knife
+train/20261211_214149_panel_4000K_medium_val_seen/scene_0004.png (test-seen): #16 cup, #17 fork
+train/20261211_214149_panel_4000K_medium_val_seen/scene_0005.png (test-seen): #18 cup, #19 knife, #20 fork
+train/20261211_214149_panel_4000K_medium_val_seen/scene_0006.png (test-seen): #21 knife, #22 knife, #23 fork
+train/20261211_215536_panel_6200K_bright/scene_0001.png (train): #108 spoon, #109 cup
+train/20261211_215536_panel_6200K_bright/scene_0002.png (train): #110 cup
+train/20261211_215536_panel_6200K_bright/scene_0003.png (train): #111 spoon, #112 cup
+train/20261211_215536_panel_6200K_bright/scene_0004.png (train): #113 cup, #114 fork
+train/20261211_215536_panel_6200K_bright/scene_0005.png (train): #115 spoon, #116 fork, #117 cup, #118 fork
+train/20261211_215536_panel_6200K_bright/scene_0006.png (train): #119 spoon, #120 cup, #121 spoon
+train/20261211_215536_panel_6200K_bright/scene_0007.png (train): #122 fork, #123 fork, #124 fork
+train/20261211_215536_panel_6200K_bright/scene_0008.png (train): #125 knife, #126 cup, #127 knife
+train/20261211_215536_panel_6200K_bright/scene_0009.png (train): #128 fork, #129 knife, #130 cup
+train/20261211_215536_panel_6200K_bright/scene_0010.png (train): #131 knife, #132 coin, #133 knife
+train/20261211_215536_panel_6200K_bright/scene_0011.png (train): #134 coin, #135 coin, #136 cup, #137 coin
+train/20261211_215536_panel_6200K_bright/scene_0012.png (train): #138 fork, #139 spoon, #140 knife
+train/20261211_215536_panel_6200K_bright/scene_0013.png (train): #141 cup, #142 knife
+train/20261211_215536_panel_6200K_bright/scene_0014.png (train): #143 knife, #144 spoon
+train/20261211_215536_panel_6200K_bright/scene_0015.png (train): #145 spoon
+train/20261211_215536_panel_6200K_bright/scene_0016.png (train): no objects
+train/20261211_215536_panel_6200K_bright/scene_0017.png (train): #146 cup, #147 fork
+train/20261211_215536_panel_6200K_bright/scene_0018.png (train): #148 spoon, #149 cup
+train/20261211_215536_panel_6200K_bright/scene_0019.png (train): #150 coin, #151 spoon, #152 knife
+train/20261211_215536_panel_6200K_bright/scene_0020.png (train): #153 spoon, #154 cup
+train/20261211_220443_panel_6200K_bright_val/scene_0000.png (validation): no objects
+train/20261211_220443_panel_6200K_bright_val/scene_0001.png (validation): #29 knife, #30 spoon, #31 spoon
+train/20261211_220443_panel_6200K_bright_val/scene_0002.png (validation): #32 spoon, #33 cup
+train/20261211_220443_panel_6200K_bright_val/scene_0004.png (validation): #34 coin, #35 knife, #36 cup
+train/20261211_220443_panel_6200K_bright_val/scene_0005.png (validation): #37 knife, #38 cup, #39 fork, #40 coin, #41 coin, #42 coin
+train/20261211_220808_panel_6200K_bright_val_seen/scene_0000.png (test-seen): no objects
+train/20261211_220808_panel_6200K_bright_val_seen/scene_0001.png (test-seen): #24 knife, #25 knife
+train/20261211_220808_panel_6200K_bright_val_seen/scene_0002.png (test-seen): #26 cup, #27 coin
+train/20261211_220808_panel_6200K_bright_val_seen/scene_0003.png (test-seen): #28 spoon, #29 cup, #30 knife
+train/20261211_220808_panel_6200K_bright_val_seen/scene_0004.png (test-seen): #31 cup, #32 spoon
+train/20261211_220808_panel_6200K_bright_val_seen/scene_0005.png (test-seen): #33 coin, #34 spoon, #35 knife
+train/20261211_222319_room_light/scene_0000.png (train): no objects
+train/20261211_222319_room_light/scene_0001.png (train): #155 fork, #156 cup
+train/20261211_222319_room_light/scene_0002.png (train): #157 coin, #158 coin, #159 cup, #160 spoon
+train/20261211_222319_room_light/scene_0003.png (train): #161 cup, #162 spoon
+train/20261211_222319_room_light/scene_0004.png (train): #163 cup, #164 fork, #165 knife
+train/20261211_222319_room_light/scene_0005.png (train): #166 coin, #167 cup, #168 fork, #169 fork
+train/20261211_222319_room_light/scene_0006.png (train): #170 fork, #171 spoon
+train/20261211_222319_room_light/scene_0007.png (train): #172 cup, #173 cup, #174 coin
+train/20261211_222319_room_light/scene_0008.png (train): #175 cup, #176 spoon, #177 cup
+train/20261211_222319_room_light/scene_0009.png (train): #178 knife, #179 cup
+train/20261211_222319_room_light/scene_0010.png (train): #180 knife, #181 cup
+train/20261211_222319_room_light/scene_0011.png (train): #182 cup, #183 knife, #184 coin
+train/20261211_222319_room_light/scene_0013.png (train): #185 fork, #186 coin, #187 knife, #188 knife
+train/20261211_222319_room_light/scene_0014.png (train): #189 fork, #190 spoon, #191 cup, #192 knife, #193 knife
+train/20261211_222319_room_light/scene_0015.png (train): no objects
+train/20261211_222319_room_light/scene_0016.png (train): no objects
+train/20261211_222319_room_light/scene_0017.png (train): no objects
+train/20261211_222319_room_light/scene_0019.png (train): #194 cup, #195 fork, #196 cup
+train/20261211_222319_room_light/scene_0020.png (train): #197 fork
+train/20261211_222319_room_light/scene_0021.png (train): #198 fork, #199 cup, #200 spoon
+train/20261211_222319_room_light/scene_0022.png (train): #201 knife, #202 cup, #203 fork, #204 spoon
+train/20261211_222319_room_light/scene_0023.png (train): #205 knife, #206 spoon, #207 cup, #208 fork
+train/20261211_223448_room_light_val/scene_0001.png (validation): #43 cup, #44 fork, #45 knife
+train/20261211_223448_room_light_val/scene_0002.png (validation): #46 cup, #47 cup, #48 knife
+train/20261211_223448_room_light_val/scene_0003.png (validation): #49 fork, #50 knife, #51 knife, #52 cup
+train/20261211_223448_room_light_val/scene_0004.png (validation): #53 fork, #54 cup, #55 coin, #56 coin, #57 coin
+train/20261211_223448_room_light_val/scene_0005.png (validation): #58 fork, #59 knife
+train/20261211_223448_room_light_val/scene_0006.png (validation): #60 coin, #61 spoon, #62 cup, #63 coin
+train/20261211_223938_room_light_val_seen/scene_0000.png (test-seen): no objects
+train/20261211_223938_room_light_val_seen/scene_0001.png (test-seen): #36 knife, #37 knife, #38 fork, #39 spoon
+train/20261211_223938_room_light_val_seen/scene_0002.png (test-seen): #40 fork, #41 cup
+train/20261211_223938_room_light_val_seen/scene_0003.png (test-seen): #42 coin, #43 knife, #44 cup, #45 coin, #46 coin
+train/20261211_223938_room_light_val_seen/scene_0004.png (test-seen): #47 cup, #48 fork, #49 knife
+train/20261211_223938_room_light_val_seen/scene_0005.png (test-seen): #50 spoon, #51 fork, #52 cup, #53 coin
+train/20261211_223938_room_light_val_seen/scene_0006.png (test-seen): #54 knife, #55 coin, #56 cup, #57 spoon, #58 fork
+train/20261213_112819_daylight/scene_0000.png (train): no objects
+train/20261213_112819_daylight/scene_0001.png (train): #209 spoon, #210 cup, #211 coin
+train/20261213_112819_daylight/scene_0002.png (train): #212 coin, #213 fork, #214 coin, #215 cup
+train/20261213_112819_daylight/scene_0003.png (train): #216 knife, #217 cup, #218 spoon
+train/20261213_112819_daylight/scene_0004.png (train): #219 cup, #220 spoon, #221 spoon, #222 fork
+train/20261213_112819_daylight/scene_0005.png (train): #223 knife, #224 fork, #225 cup
+train/20261213_112819_daylight/scene_0006.png (train): #226 fork, #227 knife, #228 coin, #229 coin
+train/20261213_112819_daylight/scene_0008.png (train): #230 knife, #231 spoon
+train/20261213_112819_daylight/scene_0009.png (train): #232 knife, #233 cup
+train/20261213_112819_daylight/scene_0010.png (train): #234 knife, #235 knife
+train/20261213_112819_daylight/scene_0011.png (train): #236 coin, #237 knife, #238 coin, #239 fork, #240 coin
+train/20261213_112819_daylight/scene_0012.png (train): #241 knife, #242 cup
+train/20261213_112819_daylight/scene_0013.png (train): #243 knife, #244 spoon, #245 coin, #246 coin, #247 coin, #248 cup
+train/20261213_112819_daylight/scene_0014.png (train): #249 coin, #250 coin, #251 coin, #252 cup, #253 coin
+train/20261213_112819_daylight/scene_0015.png (train): #254 spoon, #255 cup, #256 knife
+train/20261213_112819_daylight/scene_0016.png (train): #257 cup, #258 knife, #259 coin, #260 coin
+train/20261213_112819_daylight/scene_0017.png (train): #261 cup, #262 knife, #263 knife, #264 fork
+train/20261213_112819_daylight/scene_0018.png (train): #265 spoon, #266 coin, #267 coin
+train/20261213_112819_daylight/scene_0019.png (train): #268 cup, #269 knife, #270 coin
+train/20261213_112819_daylight/scene_0020.png (train): #271 cup, #272 coin, #273 coin, #274 fork, #275 cup
+train/20261213_112819_daylight/scene_0021.png (train): #276 coin, #277 fork, #278 knife, #279 cup
+train/20261213_112819_daylight/scene_0022.png (train): #280 coin, #281 coin, #282 coin, #283 coin, #284 coin
+train/20261213_112819_daylight/scene_0023.png (train): #285 fork, #286 knife, #287 fork, #288 knife
+train/20261213_114212_daylight_val/scene_0001.png (validation): #64 coin, #65 knife, #66 cup, #67 coin
+train/20261213_114212_daylight_val/scene_0002.png (validation): #68 spoon
+train/20261213_114212_daylight_val/scene_0003.png (validation): #69 spoon, #70 knife
+train/20261213_114212_daylight_val/scene_0004.png (validation): #71 cup, #72 fork, #73 coin, #74 coin, #75 coin
+train/20261213_114212_daylight_val/scene_0005.png (validation): #76 cup, #77 cup, #78 knife
+train/20261213_114212_daylight_val/scene_0006.png (validation): #79 coin, #80 coin, #81 knife, #82 fork, #83 cup
+train/20261213_114212_daylight_val/scene_0007.png (validation): #84 spoon, #85 coin, #86 cup, #87 knife
+train/20261213_114548_daylight_val_seen/scene_0000.png (test-seen): no objects
+train/20261213_114548_daylight_val_seen/scene_0001.png (test-seen): #59 spoon, #60 knife, #61 fork
+train/20261213_114548_daylight_val_seen/scene_0002.png (test-seen): #62 knife
+train/20261213_114548_daylight_val_seen/scene_0003.png (test-seen): #63 fork, #64 coin, #65 spoon, #66 coin
+train/20261213_114548_daylight_val_seen/scene_0004.png (test-seen): #67 spoon, #68 knife
+train/20261213_114548_daylight_val_seen/scene_0005.png (test-seen): #69 knife, #70 cup, #71 coin
+train/20261213_114548_daylight_val_seen/scene_0006.png (test-seen): #72 knife, #73 fork, #74 coin
