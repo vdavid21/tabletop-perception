@@ -265,7 +265,7 @@ def contact_sheet(session, frames, excluded, in_pairs, thumb_width, columns):
 
 def write_csv(path, header, rows):
     with open(path, 'w', newline='') as f:
-        writer = csv.writer(f)
+        writer = csv.writer(f, lineterminator='\n')
         writer.writerow(header)
         writer.writerows(rows)
 
